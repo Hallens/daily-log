@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#34c09d"/>
+      <stop offset=".5" stop-color="#1d7f8c"/>
+      <stop offset="1" stop-color="#2a4c9e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".22" cy=".14" r=".75">
+      <stop offset="0" stop-color="#fff" stop-opacity=".38"/>
+      <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="deep" cx=".85" cy="1" r=".7">
+      <stop offset="0" stop-color="#140c3a" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#140c3a" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="46" height="46" patternUnits="userSpaceOnUse">
+      <circle cx="23" cy="23" r="3.4" fill="#fff" fill-opacity=".22"/>
+    </pattern>
+    <linearGradient id="fade" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="dotmask"><rect width="1024" height="1024" fill="url(#fade)"/></mask>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d6fff1"/>
+      <stop offset=".45" stop-color="#7fe8c9"/>
+      <stop offset="1" stop-color="#ffcf6a"/>
+    </linearGradient>
+    <linearGradient id="chk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dff4ff"/>
+    </linearGradient>
+    <radialGradient id="spark" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff6de"/>
+      <stop offset=".35" stop-color="#ffb35c"/>
+      <stop offset="1" stop-color="#ff7a2d" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="sh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="20" stdDeviation="24" flood-color="#04202f" flood-opacity=".5"/>
+    </filter>
+  </defs>
+
+  <!-- ground -->
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#dots)" mask="url(#dotmask)"/>
+  <rect width="1024" height="1024" fill="url(#deep)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+
+  <!-- gauge ticks -->
+  <circle cx="512" cy="524" r="392" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="20"
+          stroke-linecap="round" stroke-dasharray="1 40.05" transform="rotate(-90 512 524)"/>
+
+  <!-- progress ring: track + 78% arc -->
+  <circle cx="512" cy="524" r="300" fill="none" stroke="#04202f" stroke-opacity=".22" stroke-width="74"/>
+  <circle cx="512" cy="524" r="300" fill="none" stroke="url(#ring)" stroke-width="74" stroke-linecap="round"
+          stroke-dasharray="1470 1885" transform="rotate(-90 512 524)" filter="url(#sh)"/>
+
+  <!-- glowing node at the arc's end -->
+  <circle cx="217" cy="468" r="92" fill="url(#spark)"/>
+  <circle cx="217" cy="468" r="22" fill="#fff"/>
+
+  <!-- check -->
+  <path d="M372 534 L478 640 L668 412" fill="none" stroke="url(#chk)" stroke-width="96"
+        stroke-linecap="round" stroke-linejoin="round" filter="url(#sh)"/>
+</svg>
