@@ -518,9 +518,11 @@ a.gach{text-decoration:none;color:inherit;transition:background .2s}a.gach:hover
               <ol>
                 <li>Open the <b>Shortcuts</b> app, tap <b>+</b> and name the shortcut <b>Daily Log Timer</b> (exactly).</li>
                 <li>Add the <b>Start Timer</b> action. Tap its time, choose <b>Shortcut Input</b>, and set the unit to <b>seconds</b>. If asked what it receives, pick <b>Text</b>.</li>
+                <li>So <b>Pause</b>, <b>Resume</b> and <b>Reset</b> follow along, make three more shortcuts the same way, each with one action:
+                  <b>Daily Log Pause</b> with <b>Pause Timer</b>, <b>Daily Log Resume</b> with <b>Resume Timer</b>, and <b>Daily Log Stop</b> with <b>Cancel Timer</b>.</li>
                 <li>Turn on the switch above. When you press <b>Start</b>, iPhone asks to open Shortcuts the first time: tap <b>Open</b>. The countdown then shows in your Dynamic Island.</li>
               </ol>
-              <p id="islandNote">Works in Safari or the Home Screen app (the GitHub version). Pausing or resetting here doesn't stop the iPhone timer; stop it from the Dynamic Island.</p>
+              <p id="islandNote">Works in Safari or the Home Screen app (the GitHub version). Pause Timer, Resume Timer and Cancel Timer need iOS 17 or later.</p>
             </details>
           </div>
           <div class="fsum" id="fsum"></div></div>
@@ -1040,7 +1042,8 @@ const render=()=>{const v=curView();v==='hist'?renderHist():v==='prof'?renderPro
 /* ---------- focus timer ---------- */
 const TK='daylog.timer';let tmode=25,tleft=25*60,tend=0,tday='',actx=null;
 let focusTask='';
-const saveTimer=()=>{try{localStorage.setItem(TK,JSON.stringify({m:tmode,end:tend,day:tday,left:tleft,task:focusTask}))}catch(e){}};
+let islandLive=false; // an iPhone Clock timer was started for this session (running or paused)
+const saveTimer=()=>{try{localStorage.setItem(TK,JSON.stringify({m:tmode,end:tend,day:tday,left:tleft,task:focusTask,isl:islandLive}))}catch(e){}};
 function credit(k,m){day(k).focus=(day(k).focus||0)+m;persist(k)}
 function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.001,actx.currentTime);g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+.02);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.9);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+1)}catch(e){}}
 function renderTimer(){
@@ -1055,7 +1058,7 @@ function renderTimer(){
   const f=(days[view]&&days[view].focus)||0;
   $('fsum').innerHTML=f?`Focused <b>${esc(fmtMin(f))}</b> ${view===today()?'today':'this day'}`:'No focus sessions '+(view===today()?'yet today':'this day')+'. Finished sessions are added to today.';
 }
-try{const s=JSON.parse(localStorage.getItem(TK)||'null');if(s){tmode=s.m||25;tleft=s.left||tmode*60;focusTask=s.task||'';
+try{const s=JSON.parse(localStorage.getItem(TK)||'null');if(s){tmode=s.m||25;tleft=s.left||tmode*60;focusTask=s.task||'';islandLive=!!s.isl;
   if(s.end){if(s.end<=Date.now()){tleft=tmode*60;onSettled.push(()=>{credit(s.day,s.m);render()})}else{tend=s.end;tday=s.day}}}}catch(e){}
 /* per-task time tracking: t.ts = running since (ms), t.tm = seconds on record */
 const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
@@ -1069,14 +1072,18 @@ const isTracking=id=>{for(const k in days)if(days[k].tasks.some(t=>t.id===id&&t.
 setInterval(()=>{
   document.querySelectorAll('.hrs.live').forEach(s=>{s.textContent=liveTxt(+s.dataset.base,+s.dataset.ts)});
   if(!tend)return;
-  if(Date.now()>=tend){const m=tmode,k=tday;tend=0;tleft=tmode*60;if(focusTask&&isTracking(focusTask))stopTrack();saveTimer();credit(k,m);beep();toast('Focus session done: +'+m+' min');render()}
+  if(Date.now()>=tend){const m=tmode,k=tday;tend=0;tleft=tmode*60;islandLive=false;if(focusTask&&isTracking(focusTask))stopTrack();saveTimer();credit(k,m);beep();toast('Focus session done: +'+m+' min');render()}
   else if(curView()==='day')renderTimer()},500);
 $('tStart').addEventListener('click',()=>{
   try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)actx=new A()}actx&&actx.resume()}catch(e){}
-  if(tend){tleft=Math.max(0,Math.round((tend-Date.now())/1000));tend=0;if(focusTask&&isTracking(focusTask))stopTrack()}
-  else{tend=Date.now()+tleft*1000;tday=today();if(focusTask)startTrack(today(),focusTask);sendToIsland(tleft)}
+  if(tend){tleft=Math.max(0,Math.round((tend-Date.now())/1000));tend=0;if(focusTask&&isTracking(focusTask))stopTrack();
+    if(islandLive)runShortcut('Daily Log Pause')}
+  else{tend=Date.now()+tleft*1000;tday=today();if(focusTask)startTrack(today(),focusTask);
+    if(islandLive)runShortcut('Daily Log Resume');else if(island){runShortcut('Daily Log Timer',Math.round(tleft));islandLive=true}}
   saveTimer();renderDay()});
-$('tReset').addEventListener('click',()=>{if(tend&&focusTask&&isTracking(focusTask))stopTrack();tend=0;tleft=tmode*60;saveTimer();renderDay()});
+$('tReset').addEventListener('click',()=>{if(tend&&focusTask&&isTracking(focusTask))stopTrack();
+  if(islandLive){runShortcut('Daily Log Stop');islandLive=false}
+  tend=0;tleft=tmode*60;saveTimer();renderDay()});
 $('fTask').addEventListener('change',()=>{focusTask=$('fTask').value;saveTimer()});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;tmode=+b.dataset.m;tleft=tmode*60;saveTimer();renderTimer()});
 
@@ -1095,8 +1102,11 @@ let island=false;try{island=localStorage.getItem('daylog.island')==='1'}catch(e)
 $('islandOn').checked=island;
 $('islandOn').addEventListener('change',()=>{island=$('islandOn').checked;try{localStorage.setItem('daylog.island',island?'1':'0')}catch(e){}
   if(island&&!standalone)toast('Dynamic Island works in the GitHub version on iPhone')});
-function sendToIsland(sec){if(!island||!(sec>0))return;
-  const url='shortcuts://run-shortcut?name='+encodeURIComponent('Daily Log Timer')+'&input=text&text='+Math.round(sec);
+/* Shortcuts used: "Daily Log Timer" (Start Timer for [input] seconds), "Daily Log Pause" (Pause Timer),
+   "Daily Log Resume" (Resume Timer), "Daily Log Stop" (Cancel Timer). */
+function runShortcut(name,text){
+  let url='shortcuts://run-shortcut?name='+encodeURIComponent(name);
+  if(text!==undefined)url+='&input=text&text='+encodeURIComponent(String(text));
   try{const a=document.createElement('a');a.href=url;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 const pageLink=standalone?location.href.split('#')[0]:'https://claude.ai/artifact/9gPsD24sZB9KDCYB4MqAvx';
 if(standalone)$('iconSteps').innerHTML='<li>Open this page in <b>Safari</b> on your iPhone.</li><li>Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</li><li>The Daily Log icon is used automatically. Tap <b>Add</b>.</li><li>Your data stays on that device, so use the Home Screen app each time.</li>';
