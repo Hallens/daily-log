@@ -346,6 +346,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .appicon img{display:block;width:132px;height:132px;border-radius:30px;margin:2px auto 14px;box-shadow:0 14px 30px -10px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08);-webkit-touch-callout:default}
 .appicon ol{margin:0 0 14px;padding-left:20px;font-size:13px;color:#c9b8c9;line-height:1.5}.appicon li{margin-bottom:6px}.appicon b{color:#fff;font-weight:600}
 .appicon .pbtn{border:0;width:100%;justify-content:center}
+/* ---- dynamic island switch ---- */
+.island{font-size:13px;color:var(--mut)}
+.isw{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--ink);font-size:14px;cursor:pointer;min-height:40px}
+.isw input{position:absolute;opacity:0;width:1px;height:1px}
+.isw span{width:46px;height:28px;border-radius:99px;background:var(--bg);box-shadow:var(--in);position:relative;flex:none;transition:background .25s}
+.isw span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--surf);box-shadow:var(--upS);transition:transform .3s cubic-bezier(.3,.7,.3,1.4)}
+.isw input:checked+span{background:var(--ink)}
+.isw input:checked+span::after{transform:translateX(18px)}
+.isw input:focus-visible+span{outline:3px solid var(--mint);outline-offset:2px}
+.island summary{cursor:pointer;font-weight:600;color:var(--mintInk);min-height:32px;display:flex;align-items:center}
+.island ol{margin:6px 0 6px;padding-left:18px;line-height:1.5}.island li{margin-bottom:4px}.island b{color:var(--ink)}
+.island p{margin:4px 0 0}
+@media(prefers-reduced-motion:reduce){.isw span,.isw span::after{transition:none}}
 /* ---- custom tags ---- */
 .tgadd{color:var(--mintInk);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mint) 70%,transparent),var(--upS)}
 .tageditor{margin-top:14px;animation:slidein .35s cubic-bezier(.3,.7,.3,1.2)}
@@ -499,6 +512,17 @@ a.gach{text-decoration:none;color:inherit;transition:background .2s}a.gach:hover
           </svg><div class="clock" id="clock">25:00</div></div>
           <div class="tside"><div class="row"><button class="btn" id="tStart">Start</button><button class="ghost" id="tReset">Reset</button></div>
           <label class="fon">Focus on <select id="fTask" aria-label="Task to track during focus"></select></label>
+          <div class="island">
+            <label class="isw"><input type="checkbox" id="islandOn"><span aria-hidden="true"></span>Show in Dynamic Island</label>
+            <details><summary>Set up on iPhone (one time)</summary>
+              <ol>
+                <li>Open the <b>Shortcuts</b> app, tap <b>+</b> and name the shortcut <b>Daily Log Timer</b> (exactly).</li>
+                <li>Add the <b>Start Timer</b> action. Tap its time, choose <b>Shortcut Input</b>, and set the unit to <b>seconds</b>. If asked what it receives, pick <b>Text</b>.</li>
+                <li>Turn on the switch above. When you press <b>Start</b>, iPhone asks to open Shortcuts the first time: tap <b>Open</b>. The countdown then shows in your Dynamic Island.</li>
+              </ol>
+              <p id="islandNote">Works in Safari or the Home Screen app (the GitHub version). Pausing or resetting here doesn't stop the iPhone timer; stop it from the Dynamic Island.</p>
+            </details>
+          </div>
           <div class="fsum" id="fsum"></div></div>
         </div>
       </div>
@@ -1050,7 +1074,7 @@ setInterval(()=>{
 $('tStart').addEventListener('click',()=>{
   try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(A)actx=new A()}actx&&actx.resume()}catch(e){}
   if(tend){tleft=Math.max(0,Math.round((tend-Date.now())/1000));tend=0;if(focusTask&&isTracking(focusTask))stopTrack()}
-  else{tend=Date.now()+tleft*1000;tday=today();if(focusTask)startTrack(today(),focusTask)}
+  else{tend=Date.now()+tleft*1000;tday=today();if(focusTask)startTrack(today(),focusTask);sendToIsland(tleft)}
   saveTimer();renderDay()});
 $('tReset').addEventListener('click',()=>{if(tend&&focusTask&&isTracking(focusTask))stopTrack();tend=0;tleft=tmode*60;saveTimer();renderDay()});
 $('fTask').addEventListener('change',()=>{focusTask=$('fTask').value;saveTimer()});
@@ -1065,6 +1089,15 @@ $('addForm').addEventListener('submit',e=>{e.preventDefault();
 });
 /* outside Claude (e.g. GitHub Pages) the page is its own site: Safari can add it to the Home Screen directly */
 const standalone=!window.claude;
+/* Dynamic Island: web pages can't make Live Activities, so hand the countdown to the iPhone Clock timer
+   through the user's "Daily Log Timer" shortcut (Start Timer for [Shortcut Input] seconds). */
+let island=false;try{island=localStorage.getItem('daylog.island')==='1'}catch(e){}
+$('islandOn').checked=island;
+$('islandOn').addEventListener('change',()=>{island=$('islandOn').checked;try{localStorage.setItem('daylog.island',island?'1':'0')}catch(e){}
+  if(island&&!standalone)toast('Dynamic Island works in the GitHub version on iPhone')});
+function sendToIsland(sec){if(!island||!(sec>0))return;
+  const url='shortcuts://run-shortcut?name='+encodeURIComponent('Daily Log Timer')+'&input=text&text='+Math.round(sec);
+  try{const a=document.createElement('a');a.href=url;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}catch(e){}}
 const pageLink=standalone?location.href.split('#')[0]:'https://claude.ai/artifact/9gPsD24sZB9KDCYB4MqAvx';
 if(standalone)$('iconSteps').innerHTML='<li>Open this page in <b>Safari</b> on your iPhone.</li><li>Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</li><li>The Daily Log icon is used automatically. Tap <b>Add</b>.</li><li>Your data stays on that device, so use the Home Screen app each time.</li>';
 $('copyLink').addEventListener('click',async()=>{
