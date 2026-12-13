@@ -8,13 +8,13 @@ A personal daily task tracker in a single HTML file. Plan your day, track hours 
 
 ## Features
 
-- **Day page** â€“ add tasks, tag them, star the important ones, and tick them off.
-- **Time tracking** â€“ press â–¶ on a task to track hours, or link a task to the focus timer (15, 25 or 50 minutes).
+- **Day page** – add tasks, tag them, star the important ones, and tick them off.
+- **Time tracking** – press ▶ on a task to track hours, or link a task to the focus timer (15, 25 or 50 minutes).
 - **Mood, notes and a quote of the day** for every day.
-- **History** â€“ hours on record, a 20-week heatmap, hours by tag and by weekday, and searchable past days.
-- **Profile** â€“ level and XP, recent activity in hours, a card per tag, best days and an achievement showcase.
-- **Achievements page** â€“ 45+ achievements in bronze, silver, gold and diamond. Rare ones stay hidden until you earn them.
-- **Custom tags** â€“ create your own, like *Pathology*, each with its own card, hours and achievements.
+- **History** – hours on record, a 20-week heatmap, hours by tag and by weekday, and searchable past days.
+- **Profile** – level and XP, recent activity in hours, a card per tag, best days and an achievement showcase.
+- **Achievements page** – 45+ achievements in bronze, silver, gold and diamond. Rare ones stay hidden until you earn them.
+- **Custom tags** – create your own, like *Pathology*, each with its own card, hours and achievements.
 - Light and dark themes, phone-friendly layout, and an app icon for the iPhone Home Screen.
 
 ## Use it on iPhone
